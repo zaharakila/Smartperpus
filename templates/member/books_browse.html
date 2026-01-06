@@ -1,0 +1,158 @@
+{% extends "base_member.html" %}
+
+{% block content %}
+
+<style>
+  /* ====== Styles khusus halaman ini ====== */
+  :root{
+    --bg: #f3f7fb;
+    --card: #fff;
+    --ink: #0c1a24;
+    --muted:#6a7a86;
+    --line: #e7eef3;
+    --brand:#12b886;
+    --brand-2:#0fa372;
+    --shadow: 0 18px 50px rgba(0,0,0,.08);
+    --radius: 16px;
+  }
+
+  .page{
+    background: var(--bg);
+    margin: -12px;
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .page-title{
+    text-align:center; font-size: clamp(22px, 2.2vw, 28px);
+    font-weight: 800; letter-spacing: .2px; margin: 4px 0 18px; color:#2a3740;
+  }
+
+  /* Toolbar: responsif & center */
+  .toolbar{
+    display:flex; gap:10px; justify-content:center; flex-wrap:wrap;
+    margin: 0 auto 20px; max-width: 980px;
+  }
+  .toolbar input[type="text"]{
+    flex:1 1 560px; min-width:260px; height:46px; padding:0 16px;
+    border:1px solid var(--line); border-radius:999px; background:#fff; outline:none;
+    transition:border-color .15s, box-shadow .15s;
+    font-size:14px;
+  }
+  .toolbar input[type="text"]:focus{
+    border-color:#b6e3ff; box-shadow: 0 0 0 .22rem rgba(18,184,134,.15);
+  }
+  .toolbar .btn{
+    height:46px; padding:0 18px; border-radius:999px; border:1px solid var(--line);
+    background:#fff; cursor:pointer; font-weight:600;
+  }
+  .toolbar .hint{ align-self:center; color:var(--muted); font-size:14px }
+  .toolbar .hint a{ color:#0b8bd1; text-decoration:none }
+  .toolbar .hint a:hover{ text-decoration:underline }
+
+  /* Grid: sangat responsif */
+  .shelf{
+    display:grid; gap: clamp(12px, 1.8vw, 18px);
+    grid-template-columns: repeat(6, 1fr);
+  }
+  @media (max-width: 1400px){ .shelf{ grid-template-columns: repeat(5, 1fr); } }
+  @media (max-width: 1200px){ .shelf{ grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 992px) { .shelf{ grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 768px) { .shelf{ grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .shelf{ grid-template-columns: 1fr; } }
+
+  /* Kartu: cover di atas, CTA di bawah */
+  .book-card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: clamp(12px, 1.4vw, 16px);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 12px;
+    text-align: center;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .book-card:hover{ transform: translateY(-2px); box-shadow: 0 22px 60px rgba(0,0,0,.12) }
+
+  /* COVER LEBIH BESAR + RESPONSIF */
+  .cover{
+    width: clamp(140px, 16vw, 200px);          /* makin lebar layar, makin besar */
+    aspect-ratio: 3 / 4;                       /* proporsi 3:4 konsisten */
+    object-fit: cover;
+    border-radius: 12px; border: 1px solid var(--line);
+    margin: 6px auto 0;
+    background:#eff3f7;
+  }
+  .cover.placeholder{ display:grid; place-items:center; color:#9fb2c3; font-size:12px }
+
+  .meta h3{
+    font-size: clamp(14.5px, 1.05vw, 16.5px);
+    line-height:1.25; font-weight:800; color:var(--ink);
+    margin: 2px 0 6px;
+    min-height: 2.6em; /* jagain 2 baris rata */
+  }
+  .author{ margin:0 0 6px; font-size:13px; color:var(--muted) }
+  .category{ margin:0 0 10px; font-size:12px; color:#5aa4b3; text-transform:uppercase; letter-spacing:.4px }
+
+  .stock.badge{
+    display:inline-block; background:#dff7ea; color:#0f5132; border:1px solid #a6ebc7;
+    padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight:700;
+  }
+  .stock.badge.out{ background:#fde2e2; color:#7f1d1d; border-color:#f5bdbd }
+
+  .btn-primary{
+    display:inline-block; width:100%;
+    height:44px; line-height:44px; padding:0 18px;
+    border-radius: 999px; border:0; cursor:pointer; font-weight:800;
+    color:#fff; background: var(--brand);
+    transition: background .15s, transform .05s;
+  }
+  .btn-primary:hover{ background: var(--brand-2) }
+  .btn-primary:active{ transform: translateY(1px) }
+  .btn-primary:disabled{ background:#9fbad0; cursor:not-allowed }
+</style>
+
+<div class="page">
+  <h2 class="page-title">Daftar Buku Terbaik</h2>
+
+  <form method="get" class="toolbar">
+    <input type="text" name="q" value="{{ q }}" placeholder="mis. algoritma python jaringan ...">
+    <button class="btn">Cari</button>
+    {% if suggestion and suggestion != q %}
+      <span class="hint">Mungkin maksud Anda: <a href="?q={{ suggestion|urlencode }}">{{ suggestion }}</a></span>
+    {% endif %}
+  </form>
+
+  <div class="shelf">
+    {% for r in rows %}
+    <div class="book-card">
+      {% if r.cover_path %}
+        <img src="{{ url_for('static', filename=r.cover_path) }}" class="cover" alt="Sampul {{ r.title }}">
+      {% else %}
+        <div class="cover placeholder">No Cover</div>
+      {% endif %}
+
+      <div class="meta">
+        <div class="category">{{ r.category }}</div>
+        <h3>{{ r.title }}</h3>
+        <p class="author">by {{ r.author }}</p>
+        <p class="stock badge {% if r.stock_available <= 0 %}out{% endif %}">
+          Stok: {{ r.stock_available }}/{{ r.stock_total }}
+        </p>
+      </div>
+
+      <div class="cta">
+        <form method="post" action="{{ url_for('member.request_loan', bid=r.id) }}">
+          <button class="btn-primary" {% if r.stock_available <= 0 %}disabled{% endif %}>
+            Ajukan Peminjaman
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}

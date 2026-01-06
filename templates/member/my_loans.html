@@ -1,0 +1,20 @@
+{% extends "base_member.html" %}
+{% block content %}
+<h2>Pinjaman Saya</h2>
+<table class="table">
+  <thead><tr><th>Buku</th><th>Status</th><th>Jatuh Tempo</th><th>Aksi</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>
+        {% if r.cover_path %}<img src="{{ url_for('static', filename=r.cover_path) }}" class="thumb">{% endif %}
+        {{ r.title }}
+      </td>
+      <td><span class="badge">{{ r.status }}</span></td>
+      <td>{{ r.due_date }}</td>
+      <td><a class="btn" href="{{ url_for('member.loan_detail', lid=r.id) }}">Detail</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

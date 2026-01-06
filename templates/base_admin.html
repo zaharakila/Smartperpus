@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Perpustakaan - Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">📚</span>
+    <span class="title">Perpustakaan</span>
+  </div>
+  <div class="right">
+    <span class="sys">Sistem Manajemen Smart Perpus</span>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="userbox">
+      <div class="avatar">👤</div>
+      <div class="name">Rahmi</div>
+      <div class="badge">Administrator</div>
+    </div>
+    <nav class="menu">
+      <a href="{{ url_for('admin.dashboard') }}" class="item {% if request.path.startswith('/admin/dashboard') %}active{% endif %}">🏠 Dashboard</a>
+      <div class="group">MAIN NAVIGATION</div>
+      <a href="{{ url_for('admin.books_list') }}" class="item">📚 Kelola Data</a>
+      <a href="{{ url_for('admin.loans_list') }}" class="item">🔁 Sirkulasi</a>
+      <a href="{{ url_for('admin.members_list') }}" class="item">🧑‍💻 Log Data</a>
+      <a href="{{ url_for('admin.reports_list') }}" class="item">📈 Laporan</a>
+      <div class="group">SETTING</div>
+      <a href="{{ url_for('admin.admins_list') }}" class="item">👥 Pengguna Sistem</a>
+      <a href="{{ url_for('admin.logout') }}" class="item">🚪 Logout</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    {% include "_partials/flash.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

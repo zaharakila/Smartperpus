@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Daftar Member</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/register.css') }}">
+</head>
+<body class="auth-body">
+  <div class="auth-card">
+    <h1>Buat Akun Member</h1>
+    {% include "_partials/flash.html" %}
+    <form method="post" action="{{ url_for('member.register_post') }}" class="auth-form">
+      <label>Nama Lengkap</label>
+      <input name="name" required>
+      <label>Email</label>
+      <input type="email" name="email" required>
+      <label>Password</label>
+      <input type="password" name="password" required>
+      <button class="btn-primary">Daftar</button>
+      <p>Sudah punya akun? <a class="link" href="{{ url_for('member.login') }}">Login</a></p>
+    </form>
+  </div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Perpustakaan - Member</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/member.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">📚</span>
+    <span class="title">Perpustakaan</span>
+  </div>
+  <div class="right">
+    <span class="sys">Sistem Manajemen Smart Perpus</span>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="userbox">
+      <div class="avatar">🧑</div>
+      <div class="name">{{ session.get('member_name','Member') }}</div>
+      <div class="badge">Member</div>
+    </div>
+    <nav class="menu">
+      <a href="{{ url_for('member.dashboard') }}" class="item {% if request.path.startswith('/member/dashboard') %}active{% endif %}">🏠 Dashboard</a>
+      <div class="group">MAIN NAVIGATION</div>
+      <a href="{{ url_for('member.books_browse') }}" class="item">🔎 Telusuri Buku</a>
+      <a href="{{ url_for('member.my_loans') }}" class="item">📦 Pinjaman Saya</a>
+      <div class="group">SETTING</div>
+      <a href="{{ url_for('member.logout') }}" class="item">🚪 Logout</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    {% include "_partials/flash.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

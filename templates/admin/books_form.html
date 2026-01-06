@@ -1,0 +1,177 @@
+{% extends "base_admin.html" %}
+{% block content %}
+
+<style>
+  :root{
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f8fafc;
+    --card:#ffffff; --brand:#0ea5e9; --brand-2:#0284c7;
+    --danger:#ef4444; --radius:16px; --shadow:0 12px 28px rgba(2,8,23,.06);
+  }
+  body,.content{background:var(--bg)!important}
+
+  .page{display:grid;gap:16px}
+  .title{
+    margin:0 0 6px; font-size:30px; font-weight:800; color:var(--ink);
+    display:flex; align-items:center; gap:12px;
+  }
+  .title .chip{
+    width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#e0f2fe,#c7f0ff); border:1px solid #b6e3ff;
+    box-shadow:0 6px 12px rgba(14,165,233,.18);
+  }
+  .title .chip svg{width:22px;height:22px;color:#0369a1}
+
+  /* Card form */
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:20px; max-width:980px;
+  }
+  .form-grid{
+    display:grid; grid-template-columns:1fr; gap:14px;
+  }
+  .row-2{ display:grid; grid-template-columns:1fr 1fr; gap:12px }
+  @media (max-width: 760px){ .row-2{grid-template-columns:1fr} }
+
+  label{
+    font-size:13px; font-weight:800; color:#334155; letter-spacing:.2px;
+    display:block; margin-bottom:6px;
+  }
+  input[type="text"], input[type="number"], textarea, .filebox{
+    width:100%; background:#fff; border:1px solid var(--line); border-radius:12px;
+    color:var(--ink); padding:12px 14px; outline:none; font-weight:600;
+    transition: box-shadow .15s, border-color .15s, background .15s;
+  }
+  textarea{ resize:vertical; min-height:120px }
+  input:focus, textarea:focus{ border-color:var(--brand); box-shadow:0 0 0 .25rem rgba(14,165,233,.18) }
+
+  /* custom file */
+  .filebox{ display:flex; align-items:center; gap:10px; height:48px }
+  .filebox input[type="file"]{ display:none }
+  .filebox .pick{
+    height:36px; padding:0 12px; border-radius:10px; background:#f1f5f9; border:1px solid var(--line);
+    font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+  }
+  .filebox .pick:hover{ background:#e2e8f0 }
+  .filebox .filename{ color:var(--muted); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+
+  /* cover preview */
+  .preview{
+    display:flex; align-items:center; gap:12px; margin-top:6px;
+  }
+  .cover{
+    width:90px; height:120px; object-fit:cover; border-radius:12px; border:1px solid var(--line);
+    background:#f1f5f9;
+  }
+  .hint{ color:var(--muted); font-size:12px; }
+
+  /* actions */
+  .actions{ display:flex; gap:10px; margin-top:10px; position:sticky; bottom:10px }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 16px;
+    border-radius:12px; border:1px solid var(--line); background:#fff; color:#0f172a;
+    font-weight:800; text-decoration:none; cursor:pointer;
+  }
+  .btn:hover{ background:#f1f5f9 }
+  .btn-primary{
+    border:none; color:#fff;
+    background:linear-gradient(135deg,#38bdf8 0%,#0ea5e9 40%,#0284c7 100%);
+    box-shadow:0 10px 22px rgba(14,165,233,.28), inset 0 0 0 1px rgba(255,255,255,.35);
+  }
+  .btn-primary:hover{ filter:saturate(1.05) }
+</style>
+
+<div class="page">
+  <h2 class="title">
+    <span class="chip">
+      <!-- ikon buku + pensil -->
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M5 5h9a2 2 0 0 1 2 2v12H7a2 2 0 0 1-2-2V5Z" stroke="currentColor" stroke-width="2"/>
+        <path d="M12.5 13.5l6-6a1.5 1.5 0 0 1 2 2l-6 6-3 1 1-3Z" stroke="#0369a1" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    {{ 'Edit' if row else 'Tambah' }} Buku
+  </h2>
+
+  <div class="card">
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('admin.books_save') }}">
+      {% if row %}<input type="hidden" name="id" value="{{ row.id }}">{% endif %}
+
+      <div class="form-grid">
+        <div>
+          <label>Judul</label>
+          <input type="text" name="title" required value="{{ row.title if row else '' }}">
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label>Penulis</label>
+            <input type="text" name="author" value="{{ row.author if row else '' }}">
+          </div>
+          <div>
+            <label>Kategori</label>
+            <input type="text" name="category" value="{{ row.category if row else '' }}">
+          </div>
+        </div>
+
+        <div>
+          <label>Deskripsi</label>
+          <textarea name="description" rows="5" placeholder="Ringkasan singkat buku, topik, tujuan, dsb.">{{ row.description if row else '' }}</textarea>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label>Total Stok</label>
+            <input type="number" name="stock_total" min="0" value="{{ row.stock_total if row else 0 }}">
+          </div>
+          <div>
+            <label>Sampul</label>
+            <div class="filebox" id="filebox">
+              <label class="pick" for="coverInput">Pilih File</label>
+              <span class="filename" id="filename">Belum ada file</span>
+              <input id="coverInput" type="file" name="cover" accept="image/*">
+            </div>
+            <div class="preview">
+              {% if row and row.cover_path %}
+                <img src="{{ url_for('static', filename=row.cover_path) }}" class="cover" id="previewImg" alt="Cover">
+              {% else %}
+                <img src="" class="cover" id="previewImg" style="display:none" alt="Cover">
+              {% endif %}
+              <span class="hint">Format: JPG/PNG • Disarankan rasio 3:4 • &lt; 1.5MB</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M5 12l4 4 10-10" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Simpan
+          </button>
+          <a class="btn" href="{{ url_for('admin.books_list') }}">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M15 18l-6-6 6-6" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Kembali
+          </a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // tampilkan nama file & preview gambar
+  const input = document.getElementById('coverInput');
+  const nameEl = document.getElementById('filename');
+  const preview = document.getElementById('previewImg');
+
+  if (input) {
+    input.addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) { nameEl.textContent = 'Belum ada file'; return; }
+      nameEl.textContent = f.name;
+      const url = URL.createObjectURL(f);
+      preview.src = url;
+      preview.style.display = 'block';
+    });
+  }
+</script>
+
+{% endblock %}

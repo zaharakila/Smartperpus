@@ -1,0 +1,128 @@
+{% extends "base_member.html" %}
+
+{% block content %}
+
+<style>
+  /* ====== Dashboard styles (inline, khusus halaman ini) ====== */
+  :root{
+    --ink:#fff;
+    --muted: rgba(255,255,255,.82);
+    --shadow: 0 16px 40px rgba(0,0,0,.12);
+    --radius: 14px;
+  }
+
+  .dashboard .page-title{
+    margin: 0 0 16px 0;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: .2px;
+  }
+
+  .dashboard .cards{
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 18px;
+  }
+  /* 4 kolom desktop, 2 kolom tablet, 1 kolom mobile */
+  .dashboard .cards .stat{ grid-column: span 3; }
+  @media (max-width: 1100px){ .dashboard .cards .stat{ grid-column: span 6; } }
+  @media (max-width: 640px){  .dashboard .cards .stat{ grid-column: span 12; } }
+
+  /* Kartu statistik */
+  .card.stat{
+    display: flex;               /* penting agar footer nempel bawah */
+    flex-direction: column;
+    min-height: 140px;
+    text-decoration: none;
+    color: var(--ink);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+  }
+  .card.stat:hover{
+    transform: translateY(-2px);
+    filter: brightness(1.03);
+    box-shadow: 0 22px 50px rgba(0,0,0,.18);
+  }
+
+  .stat-top{ display: grid; gap: 8px; }
+  .stat-num{ font-size: 36px; line-height: 1; font-weight: 800; }
+  .stat-label{ font-size: 15px; color: var(--muted); max-width: 90%; }
+
+  /* area bawah selalu menempel di bawah kartu */
+  .stat-bottom{
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+  }
+  .more{
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 12px;
+    font-size: 13px; font-weight: 600;
+    color: #ffffff;
+    background: rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 999px;
+  }
+
+  /* Variasi warna */
+  .card.blue   { background: linear-gradient(145deg, #0c5db0, #0a4c8d); }
+  .card.orange { background: linear-gradient(145deg, #ec9a11, #d88408); }
+  .card.green  { background: linear-gradient(145deg, #169c53, #0f7d42); }
+  .card.red    { background: linear-gradient(145deg, #e24a45, #c83a36); }
+</style>
+
+<div class="dashboard">
+  <h2 class="page-title">Dashboard Member</h2>
+
+  <div class="cards">
+    <!-- Buku -->
+    <a class="card stat blue" href="{{ url_for('member.books_browse') }}">
+      <div class="stat-top">
+        <div class="stat-num">{{ total_books }}</div>
+        <div class="stat-label">Buku</div>
+      </div>
+      <div class="stat-bottom">
+        <span class="more">More info</span>
+      </div>
+    </a>
+
+    <!-- Anggota -->
+    <a class="card stat orange" href="{{ url_for('member.dashboard') }}">
+      <div class="stat-top">
+        <div class="stat-num">{{ total_members }}</div>
+        <div class="stat-label">Anggota</div>
+      </div>
+      <div class="stat-bottom">
+        <span class="more">More info</span>
+      </div>
+    </a>
+
+    <!-- Sirkulasi yang sedang berjalan -->
+    <a class="card stat green" href="{{ url_for('member.my_loans') }}">
+      <div class="stat-top">
+        <div class="stat-num">{{ ongoing }}</div>
+        <div class="stat-label">Sirkulasi yang sedang berjalan</div>
+      </div>
+      <div class="stat-bottom">
+        <span class="more">More info</span>
+      </div>
+    </a>
+
+    <!-- Laporan Sirkulasi -->
+    <a class="card stat red" href="{{ url_for('member.my_loans') }}">
+      <div class="stat-top">
+        <div class="stat-num">{{ reports }}</div>
+        <div class="stat-label">Laporan Sirkulasi</div>
+      </div>
+      <div class="stat-bottom">
+        <span class="more">More info</span>
+      </div>
+    </a>
+  </div>
+</div>
+
+{% endblock %}
